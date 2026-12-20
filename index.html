@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1456a0">
+<link rel="manifest" href="./manifest.json">
+<title>VET CALCULATOR</title>
+<style>
+:root{--blue:#1456a0;--blue2:#eaf2fc;--ink:#172235;--muted:#66758a;--line:#dce4ef;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#104985,#2376c9);color:white;padding:24px 18px 20px}header h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#dcecff;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;margin:2px 0 14px}.tab{flex:1;border:1px solid var(--line);background:white;color:var(--blue);padding:12px 6px;border-radius:12px;font-weight:700}.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #1c35520a}.panel.active{display:block}h2{font-size:19px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#42516a}input,select{width:100%;padding:12px;border:1px solid #cbd6e4;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}button.primary{border:0;background:var(--blue);color:#fff;padding:13px 16px;border-radius:11px;font-weight:700;width:100%;margin-top:14px;font-size:15px}.results{margin-top:15px;background:var(--blue2);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#fff;border-radius:10px;padding:10px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:18px;color:var(--blue)}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:9px}.item strong{display:block}.item button{margin:8px 6px 0 0;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:white;color:var(--blue)}.empty{color:var(--muted);font-size:14px}@media(max-width:480px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.tabs{gap:5px}.tab{font-size:12px;padding:11px 3px}.results{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>VET CALCULATOR</h1><p>Herramientas de cálculo veterinario</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="fluid">Fluidoterapia</button>
+<button class="tab" data-tab="drug">Fármacos</button>
+<button class="tab" data-tab="library">Biblioteca</button>
+</nav>
+
+<section class="panel active" id="fluid">
+<h2>Cálculo de fluidoterapia</h2>
+<div class="grid">
+<div class="field"><label for="category">Categoría</label><select id="category"><option value="40">Perro grande (40 ml/kg/día)</option><option value="50">Perro mediano (50 ml/kg/día)</option><option value="60">Perro pequeño (60 ml/kg/día)</option><option value="60">Gato (60 ml/kg/día)</option></select></div>
+<div class="field"><label for="fweight">Peso (kg)</label><input id="fweight" type="number" min="0" step="0.01" placeholder="Ej. 12"></div>
+<div class="field"><label for="dehyd">Deshidratación (%)</label><input id="dehyd" type="number" min="0" max="20" step="0.1" value="5"></div>
+<div class="field"><label for="hours">Tiempo de administración (h)</label><input id="hours" type="number" min="0.1" step="0.1" value="24"></div>
+<div class="field"><label for="urine">Pérdida por orina (ml)</label><input id="urine" type="number" min="0" value="0"></div>
+<div class="field"><label for="diarrhea">Pérdida por diarrea (ml)</label><input id="diarrhea" type="number" min="0" value="0"></div>
+<div class="field"><label for="vomit">Pérdida por vómitos (ml)</label><input id="vomit" type="number" min="0" value="0"></div>
+<div class="field"><label for="drop">Equipo de venoclisis</label><select id="drop"><option value="10">10 gotas/ml</option><option value="15">15 gotas/ml</option><option value="20" selected>20 gotas/ml</option><option value="60">60 gotas/ml (microgotero)</option></select></div>
+</div>
+<button class="primary" id="fluidCalc">Calcular fluidoterapia</button>
+<div class="results" id="fluidResults" aria-live="polite">
+<div class="metric"><small>Mantenimiento</small><strong>—</strong></div><div class="metric"><small>Reposición</small><strong>—</strong></div>
+<div class="metric"><small>Pérdidas adicionales</small><strong>—</strong></div><div class="metric"><small>Volumen total</small><strong>—</strong></div>
+<div class="metric"><small>Velocidad</small><strong>—</strong></div><div class="metric"><small>Goteo</small><strong>—</strong></div>
+</div>
+<p class="note">Fórmulas usadas: mantenimiento = factor × peso; reposición = (% de deshidratación / 100) × peso (kg) × 1000 ml; volumen total = mantenimiento + reposición + pérdidas ingresadas. Los factores disponibles corresponden al material de referencia indicado. Verifica el plan, el tipo de fluido y la monitorización con criterio clínico.</p>
+</section>
+
+<section class="panel" id="drug">
+<h2>Calculadora de dosis</h2>
+<div class="grid">
+<div class="field"><label for="weight">Peso del animal</label><input id="weight" type="number" min="0" step="0.001" placeholder="Ej. 5"></div>
+<div class="field"><label for="weightUnit">Unidad de peso</label><select id="weightUnit"><option value="kg">kg</option><option value="g">g</option><option value="lb">lb</option></select></div>
+<div class="field"><label for="dose">Dosis indicada</label><input id="dose" type="number" min="0" step="any" placeholder="Ej. 10"></div>
+<div class="field"><label for="doseUnit">Unidad de dosis</label><select id="doseUnit"><option value="mgkg">mg/kg</option><option value="ugkg">µg/kg</option><option value="gkg">g/kg</option></select></div>
+<div class="field"><label for="conc">Concentración</label><input id="conc" type="number" min="0" step="any" placeholder="Ej. 50"></div>
+<div class="field"><label for="concUnit">Unidad de concentración</label><select id="concUnit"><option value="mgml">mg/ml</option><option value="gml">g/ml</option><option value="ugml">µg/ml</option><option value="mgl">mg/L</option><option value="mg5">mg/5 ml</option><option value="mg10">mg/10 ml</option><option value="pct"> % p/v</option></select></div>
+</div>
+<button class="primary" id="drugCalc">Calcular volumen</button>
+<div class="results" id="drugResults"><div class="metric"><small>Volumen a administrar</small><strong>—</strong></div><div class="metric"><small>Dosis total</small><strong>—</strong></div></div>
+<p class="note">Fórmula: ml = (peso en kg × dosis en mg/kg) / concentración en mg/ml. El porcentaje se interpreta únicamente como % peso/volumen (p/v): 1% p/v = 10 mg/ml. Confirma siempre que la dosis y vía sean apropiadas para la especie, paciente e indicación.</p>
+</section>
+
+<section class="panel" id="library">
+<h2>Biblioteca personal de medicamentos</h2>
+<div class="grid">
+<div class="field full"><label for="medName">Nombre del medicamento</label><input id="medName" placeholder="Ej. Medicamento A"></div>
+<div class="field"><label for="medDose">Dosis</label><input id="medDose" type="number" min="0" step="any" placeholder="Ej. 10"></div>
+<div class="field"><label for="medDoseUnit">Unidad de dosis</label><select id="medDoseUnit"><option value="mgkg">mg/kg</option><option value="ugkg">µg/kg</option><option value="gkg">g/kg</option></select></div>
+<div class="field"><label for="medConc">Concentración</label><input id="medConc" type="number" min="0" step="any" placeholder="Ej. 50"></div>
+<div class="field"><label for="medConcUnit">Unidad de concentración</label><select id="medConcUnit"><option value="mgml">mg/ml</option><option value="gml">g/ml</option><option value="ugml">µg/ml</option><option value="mgl">mg/L</option><option value="mg5">mg/5 ml</option><option value="mg10">mg/10 ml</option><option value="pct">% p/v</option></select></div>
+<div class="field full"><label for="medNotes">Notas / referencia (opcional)</label><input id="medNotes" placeholder="Especie, vía, frecuencia, referencia..."></div>
+</div>
+<button class="primary" id="saveMed">Guardar medicamento</button>
+<div id="medList"><p class="empty">Aún no hay medicamentos guardados.</p></div>
+<p class="note">La biblioteca se guarda en este dispositivo y navegador. No se sincroniza automáticamente con otros dispositivos. Guarda referencias fiables y verifica las dosis antes de utilizarlas.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));}));
+const num=id=>Number($(id).value);
+const fmt=x=>Number.isFinite(x)?x.toLocaleString('es-PE',{maximumFractionDigits:2}):'—';
+$('fluidCalc').onclick=()=>{
+ const w=num('fweight'),h=num('hours'),pct=num('dehyd');
+ if(!(w>0&&h>0&&pct>=0)){alert('Ingresa un peso, tiempo y porcentaje válidos.');return;}
+ const vm=num('category')*w,vr=(pct/100)*w*1000,vp=num('urine')+num('diarrhea')+num('vomit'),total=vm+vr+vp,rate=total/h,drops=rate*num('drop')/60;
+ const vals=[['Mantenimiento',vm],['Reposición',vr],['Pérdidas adicionales',vp],['Volumen total',total],['Velocidad',rate],['Goteo',drops]];
+ $('fluidResults').innerHTML=vals.map((v,i)=>`<div class="metric"><small>${v[0]}</small><strong>${fmt(v[1])} ${i===4?'ml/h':i===5?'gotas/min':'ml'}</strong></div>`).join('');
+};
+function weightKg(v,u){return u==='g'?v/1000:u==='lb'?v*0.45359237:v}
+function doseMg(v,u){return u==='ugkg'?v/1000:u==='gkg'?v*1000:v}
+function concMgMl(v,u){return ({mgml:v,gml:v*1000,ugml:v/1000,mgl:v/1000,mg5:v/5,mg10:v/10,pct:v*10})[u]}
+$('drugCalc').onclick=()=>{
+ const w=weightKg(num('weight'),$('weightUnit').value),d=doseMg(num('dose'),$('doseUnit').value),c=concMgMl(num('conc'),$('concUnit').value);
+ if(!(w>0&&d>0&&c>0)){alert('Completa peso, dosis y concentración con valores mayores que cero.');return;}
+ const total=w*d,ml=total/c;
+ $('drugResults').innerHTML=`<div class="metric"><small>Volumen a administrar</small><strong>${fmt(ml)} ml</strong></div><div class="metric"><small>Dosis total</small><strong>${fmt(total)} mg</strong></div>`;
+};
+let meds=[];try{meds=JSON.parse(localStorage.getItem('vetMeds')||'[]')}catch(e){}
+function renderMeds(){
+ $('medList').innerHTML=meds.length?meds.map((m,i)=>`<div class="item"><strong>${escapeHtml(m.name)}</strong><span>${m.dose} ${m.doseUnit} · ${m.conc} ${m.concUnit}</span>${m.notes?`<p class="note">${escapeHtml(m.notes)}</p>`:''}<button data-use="${i}">Usar en calculadora</button><button data-del="${i}">Eliminar</button></div>`).join(''):'<p class="empty">Aún no hay medicamentos guardados.</p>';
+ $('medList').querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const m=meds[+b.dataset.use];$('dose').value=m.dose;$('doseUnit').value=m.doseUnit;$('conc').value=m.conc;$('concUnit').value=m.concUnit;document.querySelector('[data-tab="drug"]').click();});
+ $('medList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{meds.splice(+b.dataset.del,1);persist();});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function persist(){localStorage.setItem('vetMeds',JSON.stringify(meds));renderMeds();}
+$('saveMed').onclick=()=>{
+ const m={name:$('medName').value.trim(),dose:num('medDose'),doseUnit:$('medDoseUnit').value,conc:num('medConc'),concUnit:$('medConcUnit').value,notes:$('medNotes').value.trim()};
+ if(!m.name||!(m.dose>0&&m.conc>0)){alert('Ingresa nombre, dosis y concentración válidos.');return;}
+ meds.push(m);persist();$('medName').value='';$('medNotes').value='';
+};renderMeds();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "VET CALCULATOR",
+  "short_name": "VET CALC",
+  "description": "Calculadoras veterinarias de fluidoterapia y dosis",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1456a0",
+  "icons": []
+}
